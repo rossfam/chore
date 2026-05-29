@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Summer Chore Chart</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#F8F8F6;color:#2C2C2A;padding:16px 12px;max-width:600px;margin:0 auto}
+.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.app-title{font-size:22px;font-weight:700;color:#1D9E75}
+.reset-btn{font-size:13px;color:#888780;background:none;border:1px solid #D3D1C7;border-radius:20px;padding:5px 14px;cursor:pointer}
+.section-header{display:flex;align-items:center;justify-content:space-between;padding:0 4px;margin:20px 0 7px}
+.section-label{font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#888780}
+.section-progress{font-size:11px;color:#888780}
+.mini-bar{height:4px;background:#E1F5EE;border-radius:20px;margin-bottom:8px;overflow:hidden}
+.mini-fill{height:100%;background:#1D9E75;border-radius:20px;transition:width 0.35s ease}
+.chore-card{background:#fff;border:1px solid #E8E6E0;border-radius:14px;overflow:hidden;margin-bottom:2px}
+.chore-row{display:flex;align-items:center;gap:13px;padding:14px 14px;border-bottom:1px solid #F0EDE8;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background 0.15s;user-select:none}
+.chore-row:last-child{border-bottom:none}
+.chore-row.done{background:#F8FAF8}
+.chore-emoji{font-size:24px;width:32px;text-align:center;flex-shrink:0}
+.chore-body{flex:1;min-width:0}
+.chore-main{font-size:15px;color:#2C2C2A;line-height:1.3;font-weight:500;transition:color 0.2s}
+.chore-note{font-size:12px;color:#888780;margin-top:3px}
+.chore-row.done .chore-main{text-decoration:line-through;color:#B4B2A9}
+.chore-row.done .chore-note{color:#D3D1C7}
+.toggle{width:44px;height:26px;border-radius:13px;background:#D3D1C7;border:none;cursor:pointer;flex-shrink:0;position:relative;transition:background 0.25s;padding:0;outline:none}
+.toggle::after{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform 0.25s;box-shadow:0 1px 3px rgba(0,0,0,0.2)}
+.toggle.on{background:#1D9E75}
+.toggle.on::after{transform:translateX(18px)}
+
+.week-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
+.day-card{background:#fff;border:1px solid #E8E6E0;border-radius:14px;padding:13px 10px;text-align:center;cursor:pointer;user-select:none;transition:background 0.15s;-webkit-tap-highlight-color:transparent;position:relative}
+.day-card.done{background:#F8FAF8}
+.day-card.done .day-task{text-decoration:line-through;color:#B4B2A9}
+.day-card.done .day-emoji{opacity:0.4}
+.day-done-badge{display:none;position:absolute;top:8px;right:8px;width:18px;height:18px;border-radius:50%;background:#1D9E75;align-items:center;justify-content:center}
+.day-done-badge::after{content:'';display:block;width:5px;height:8px;border:2px solid white;border-top:none;border-left:none;transform:rotate(45deg) translate(-1px,-1px)}
+.day-card.done .day-done-badge{display:flex}
+.day-name{font-size:10px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#534AB7;margin-bottom:7px}
+.day-emoji{font-size:26px;margin-bottom:5px;transition:opacity 0.2s}
+.day-task{font-size:12px;color:#2C2C2A;line-height:1.4;font-weight:500;transition:color 0.2s}
+
+.learn-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
+.learn-chip{background:#E1F5EE;border:1px solid #9FE1CB;border-radius:14px;padding:15px 10px;text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background 0.15s;user-select:none}
+.learn-chip.picked{background:#1D9E75;border-color:#1D9E75}
+.learn-chip.picked .lc-text{color:#E1F5EE}
+.learn-emoji{font-size:26px;margin-bottom:6px}
+.lc-text{font-size:13px;color:#085041;line-height:1.3;font-weight:500}
+
+.screen-card{background:#fff;border:1px solid #E8E6E0;border-radius:14px;overflow:hidden}
+.screen-day{font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#888780;padding:9px 14px 5px;background:#F8F8F6}
+.screen-row{display:flex;align-items:flex-start;gap:11px;padding:12px 14px;border-bottom:1px solid #F0EDE8;font-size:14px;color:#2C2C2A;line-height:1.4;font-weight:500}
+.screen-row:last-child{border-bottom:none}
+.screen-row .se{font-size:20px;flex-shrink:0;margin-top:1px}
+.bottom-space{height:32px}
+</style>
+</head>
+<body>
+
+<div class="top">
+  <div class="app-title">Summer chores ☀️</div>
+  <button class="reset-btn" onclick="resetAll()">Reset day</button>
+</div>
+
+<!-- Every day -->
+<div class="section-header">
+  <div class="section-label">Every day</div>
+  <div class="section-progress" id="everyday-label">0 / 4</div>
+</div>
+<div class="mini-bar"><div class="mini-fill" id="everyday-fill" style="width:0%"></div></div>
+<div class="chore-card" id="everyday-section">
+  <div class="chore-row" onclick="toggle(this,'everyday')"><div class="chore-emoji">🛏️</div><div class="chore-body"><div class="chore-main">Make your bed</div><div class="chore-note">Good effort counts!</div></div><button class="toggle" aria-label="Mark done" onclick="event.stopPropagation();toggle(this.parentElement,'everyday')"></button></div>
+  <div class="chore-row" onclick="toggle(this,'everyday')"><div class="chore-emoji">🐾</div><div class="chore-body"><div class="chore-main">Feed Pika</div></div><button class="toggle" aria-label="Mark done" onclick="event.stopPropagation();toggle(this.parentElement,'everyday')"></button></div>
+  <div class="chore-row" onclick="toggle(this,'everyday')"><div class="chore-emoji">👕</div><div class="chore-body"><div class="chore-main">Put dirty clothes away</div></div><button class="toggle" aria-label="Mark done" onclick="event.stopPropagation();toggle(this.parentElement,'everyday')"></button></div>
+  <div class="chore-row" onclick="toggle(this,'everyday')"><div class="chore-emoji">🧹</div><div class="chore-body"><div class="chore-main">Clean up after yourself</div><div class="chore-note">Cheese bowl · sprinkle water cans</div></div><button class="toggle" aria-label="Mark done" onclick="event.stopPropagation();toggle(this.parentElement,'everyday')"></button></div>
+</div>
+
+<!-- Camp days morning -->
+<div class="section-header">
+  <div class="section-label">Camp days — morning</div>
+  <div class="section-progress" id="campam-label">0 / 2</div>
+</div>
+<div class="mini-bar"><div class="mini-fill" id="campam-fill" style="width:0%"></div></div>
+<div class="chore-card" id="campam-section">
+  <div class="chore-row" onclick="toggle(this,'campam')"><div class="chore-emoji">☀️</div><div class="chore-body"><div class="chore-main">Sunscreen + bug spray</div></div><button class="toggle" aria-label="Mark done" onclick="event.stopPropagation();toggle(this.parentElement,'campam')"></button></div>
+  <div class="chore-row" onclick="toggle(this,'campam')"><div class="chore-emoji">💊</div><div class="chore-body"><div class="chore-main">Take medicine</div></div><button class="toggle" aria-label="Mark done" onclick="event.stopPropagation();toggle(this.parentElement,'campam')"></button></div>
+</div>
+
+<!-- Camp days when home -->
+<div class="section-header">
+  <div class="section-label">Camp days — when home</div>
+  <div class="section-progress" id="camppm-label">0 / 4</div>
+</div>
+<div class="mini-bar"><div class="mini-fill" id="camppm-fill" style="width:0%"></div></div>
+<div class="chore-card" id="camppm-section">
+  <div class="chore-row" onclick="toggle(this,'camppm')"><div class="chore-emoji">🎒</div><div class="chore-body"><div class="chore-main">Empty your camp bag</div></div><button class="toggle" aria-label="Mark done" onclick="event.stopPropagation();toggle(this.parentElement,'camppm')"></button></div>
+  <div class="chore-row" onclick="toggle(this,'camppm')"><div class="chore-emoji">💧</div><div class="chore-body"><div class="chore-main">Wet stuff → sink or washer</div></div><button class="toggle" aria-label="Mark done" onclick="event.stopPropagation();toggle(this.parentElement,'camppm')"></button></div>
+  <div class="chore-row" onclick="toggle(this,'camppm')"><div class="chore-emoji">🥪</div><div class="chore-body"><div class="chore-main">Clean out lunchbox</div></div><button class="toggle" aria-label="Mark done" onclick="event.stopPropagation();toggle(this.parentElement,'camppm')"></button></div>
+  <div class="chore-row" onclick="toggle(this,'camppm')"><div class="chore-emoji">🍽️</div><div class="chore-body"><div class="chore-main">Help make tomorrow's lunch</div></div><button class="toggle" aria-label="Mark done" onclick="event.stopPropagation();toggle(this.parentElement,'camppm')"></button></div>
+</div>
+
+<!-- Notice when needed -->
+<div class="section-header">
+  <div class="section-label">Notice when needed</div>
+  <div class="section-progress" id="notice-label">0 / 5</div>
+</div>
+<div class="mini-bar"><div class="mini-fill" id="notice-fill" style="width:0%"></div></div>
+<div class="chore-card" id="notice-section">
+  <div class="chore-row" onclick="toggle(this,'notice')"><div class="chore-emoji">🗑️</div><div class="chore-body"><div class="chore-main">Trash or recycling full?</div></div><button class="toggle" aria-label="Mark done" onclick="event.stopPropagation();toggle(this.parentElement,'notice')"></button></div>
+  <div class="chore-row" onclick="toggle(this,'notice')"><div class="chore-emoji">🧻</div><div class="chore-body"><div class="chore-main">Toilet paper out?</div></div><button class="toggle" aria-label="Mark done" onclick="event.stopPropagation();toggle(this.parentElement,'notice')"></button></div>
+  <div class="chore-row" onclick="toggle(this,'notice')"><div class="chore-emoji">🚗</div><div class="chore-body"><div class="chore-main">Car needs cleaning?</div></div><button class="toggle" aria-label="Mark done" onclick="event.stopPropagation();toggle(this.parentElement,'notice')"></button></div>
+  <div class="chore-row" onclick="toggle(this,'notice')"><div class="chore-emoji">🍽️</div><div class="chore-body"><div class="chore-main">Dishwasher clean — needs emptying?</div></div><button class="toggle" aria-label="Mark done" onclick="event.stopPropagation();toggle(this.parentElement,'notice')"></button></div>
+  <div class="chore-row" onclick="toggle(this,'notice')"><div class="chore-emoji">🧺</div><div class="chore-body"><div class="chore-main">Laundry waiting to be put away?</div></div><button class="toggle" aria-label="Mark done" onclick="event.stopPropagation();toggle(this.parentElement,'notice')"></button></div>
+</div>
+
+<!-- Weekly schedule -->
+<div class="section-header">
+  <div class="section-label">Weekly schedule</div>
+  <div class="section-progress" id="weekly-label">0 / 4</div>
+</div>
+<div class="mini-bar"><div class="mini-fill" id="weekly-fill" style="width:0%"></div></div>
+<div class="week-grid">
+  <div class="day-card" onclick="toggleDay(this)"><div class="day-done-badge"></div><div class="day-name">Monday</div><div class="day-emoji">🗑️</div><div class="day-task">Trash + recycling to curb, bring cans back</div></div>
+  <div class="day-card" onclick="toggleDay(this)"><div class="day-done-badge"></div><div class="day-name">Tuesday</div><div class="day-emoji">👕</div><div class="day-task">Bring dirty laundry down</div></div>
+  <div class="day-card" onclick="toggleDay(this)"><div class="day-done-badge"></div><div class="day-name">Thursday</div><div class="day-emoji">👕</div><div class="day-task">Bring dirty laundry down</div></div>
+  <div class="day-card" onclick="toggleDay(this)"><div class="day-done-badge"></div><div class="day-name">Saturday</div><div class="day-emoji">🛏️</div><div class="day-task">Strip sheets, bathroom trash, bring down</div></div>
+</div>
+
+<!-- Summer learning -->
+<div class="section-header" style="margin-top:20px">
+  <div class="section-label">Summer learning — pick one today</div>
+</div>
+<div class="learn-grid">
+  <div class="learn-chip" onclick="pickLearn(this)"><div class="learn-emoji">📚</div><div class="lc-text">Read or listen to a book</div></div>
+  <div class="learn-chip" onclick="pickLearn(this)"><div class="learn-emoji">➕</div><div class="lc-text">Practice math</div></div>
+  <div class="learn-chip" onclick="pickLearn(this)"><div class="learn-emoji">✏️</div><div class="lc-text">Practice spelling</div></div>
+  <div class="learn-chip" onclick="pickLearn(this)"><div class="learn-emoji">🔬</div><div class="lc-text">Research project</div></div>
+</div>
+
+<!-- Screen rules -->
+<div class="section-header">
+  <div class="section-label">Screen rules</div>
+</div>
+<div class="screen-card">
+  <div class="screen-day">Weekdays</div>
+  <div class="screen-row"><div class="se">🚫</div><div>No devices until breakfast done and ready</div></div>
+  <div class="screen-row"><div class="se">🎧</div><div>Audiobooks/podcasts OK in the morning</div></div>
+  <div class="screen-row"><div class="se">📺</div><div>TV in the evening is fine</div></div>
+  <div class="screen-row"><div class="se">🎮</div><div>Brawl Stars — 45 min after PM chores</div></div>
+  <div class="screen-row"><div class="se">▶️</div><div>YouTube — 45 min after PM chores</div></div>
+  <div class="screen-day">Weekends</div>
+  <div class="screen-row"><div class="se">✅</div><div>No screens until ALL chores done</div></div>
+  <div class="screen-row"><div class="se">⭐</div><div>Screen time earned by effort during the week</div></div>
+</div>
+
+<div class="bottom-space"></div>
+
+<script>
+const sections={
+  everyday:{total:4},
+  campam:{total:2},
+  camppm:{total:4},
+  notice:{total:5}
+};
+
+function updateSection(id){
+  const sec=document.getElementById(id+'-section');
+  const done=sec.querySelectorAll('.chore-row.done').length;
+  const total=sections[id].total;
+  document.getElementById(id+'-fill').style.width=Math.round(done/total*100)+'%';
+  document.getElementById(id+'-label').textContent=done+' / '+total;
+}
+
+function toggle(row,secId){
+  row.classList.toggle('done');
+  const btn=row.querySelector('.toggle');
+  btn.classList.toggle('on');
+  btn.setAttribute('aria-label',btn.classList.contains('on')?'Mark undone':'Mark done');
+  updateSection(secId);
+}
+
+function toggleDay(card){
+  card.classList.toggle('done');
+  const days=document.querySelectorAll('.day-card');
+  const done=[...days].filter(d=>d.classList.contains('done')).length;
+  document.getElementById('weekly-fill').style.width=Math.round(done/4*100)+'%';
+  document.getElementById('weekly-label').textContent=done+' / 4';
+}
+
+function pickLearn(chip){
+  document.querySelectorAll('.learn-chip').forEach(c=>c.classList.remove('picked'));
+  chip.classList.add('picked');
+}
+
+function resetAll(){
+  document.querySelectorAll('.chore-row').forEach(r=>{
+    r.classList.remove('done');
+    const btn=r.querySelector('.toggle');
+    if(btn){btn.classList.remove('on');btn.setAttribute('aria-label','Mark done');}
+  });
+  document.querySelectorAll('.day-card').forEach(c=>c.classList.remove('done'));
+  document.querySelectorAll('.learn-chip').forEach(c=>c.classList.remove('picked'));
+  Object.keys(sections).forEach(updateSection);
+  document.getElementById('weekly-fill').style.width='0%';
+  document.getElementById('weekly-label').textContent='0 / 4';
+}
+</script>
+</body>
+</html>
